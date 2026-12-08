@@ -43,8 +43,11 @@ class CrossEncoderReranker:
         if not candidates:
             return []
 
-        if not self.model:
-            # Fallback if model not loaded: keep fused ranking
+        if self.model is None:
+            self._load_model()
+        
+        if self.model is None:
+            # Fallback if model loading fails
             for c in candidates:
                 c["cross_encoder_score"] = c.get("fused_score", 0.0)
                 c["reranked_score"] = c.get("fused_score", 0.0)
