@@ -10,12 +10,12 @@ from app.feedback.feedback_manager import FeedbackManager
 
 class SearchService:
     """
-    Unified search orchestrator implementing the 5-stage Hybrid Retrieval Pipeline:
-      Stage 1: BM25 Sparse Keyword Search
-      Stage 2: Sentence-BERT Dense FAISS Vector Search
-      Stage 3: Score Normalization & Weighted Score Fusion
-      Stage 4: Neural Cross-Encoder Re-Ranking
-      Stage 5: Adaptive User Feedback Adjustment & Explanation
+    Lightweight retrieval pipeline for low-memory deployment:
+    Stage 1: BM25 Sparse Keyword Search
+    Stage 2: Dense Semantic Search Disabled
+    Stage 3: Score Fusion
+    Stage 4: Cross-Encoder Re-ranking Disabled (fallback ranking)
+    Stage 5: User Feedback Adjustment
     """
 
     def __init__(
@@ -62,7 +62,8 @@ class SearchService:
         bm25_candidates = self.bm25_retriever.search(query, top_k=candidate_pool_size, doc_id=doc_id)
 
         # Stage 2: Dense Semantic Search
-        dense_candidates = self.dense_retriever.search(query, top_k=candidate_pool_size, doc_id=doc_id)
+        # Stage 2: Dense search disabled to reduce memory usage
+        dense_candidates = []
 
         # Stage 3: Weighted Linear Score Fusion
         fused_candidates = self.fusion.weighted_linear_fusion(
@@ -144,7 +145,7 @@ class SearchService:
                 "fusion": True,
                 "cross_encoder": enable_rerank,
                 "feedback_adaptation": enable_feedback,
-                "semantic_matching": self.dense_retriever.model is not None,
+                "semantic_matching": False,
             },
             "results": formatted_items
         }
