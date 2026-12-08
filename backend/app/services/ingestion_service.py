@@ -140,15 +140,15 @@ class IngestionService:
         print(f"[IngestionService] Rebuilding indexes for {len(chunks_payload)} chunks...")
         
         # Build BM25
+        # Build lightweight BM25 index only
         self.bm25_retriever.build_index(chunks_payload)
         
-        # Build FAISS Dense Index
-        self.dense_retriever.build_index(chunks_payload)
-
+        print("[IngestionService] Dense indexing disabled to reduce memory usage.")
+        
         return {
             "total_documents": db.query(Document).count(),
             "total_chunks": len(chunks_payload),
-            "faiss_vectors": self.dense_retriever.index.ntotal if self.dense_retriever.index else 0,
+            "faiss_vectors": 0,
             "bm25_entries": len(self.bm25_retriever.corpus_chunks),
         }
 
