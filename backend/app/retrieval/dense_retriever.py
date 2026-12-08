@@ -22,7 +22,7 @@ class DenseRetriever:
         self.chunks: List[Dict[str, Any]] = []
         self.dimension = settings.EMBEDDING_DIMENSION
 
-        self._load_model()
+        
         self.load_index_if_exists()
 
     def _load_model(self) -> None:
@@ -40,8 +40,11 @@ class DenseRetriever:
         Generate L2-normalized dense embeddings for a list of texts.
         L2 normalization ensures Inner Product (IP) corresponds to Cosine Similarity.
         """
-        if not self.model:
-            raise RuntimeError("SentenceTransformer model is not loaded.")
+        if self.model is None:
+            self._load_model()
+
+        if self.model is None:
+            raise RuntimeError("SentenceTransformer model could not be loaded.")
         
         embeddings = self.model.encode(
             texts,
@@ -116,7 +119,7 @@ class DenseRetriever:
         """
         Execute dense semantic search using FAISS.
         """
-        if not self.index or self.index.ntotal == 0 or not self.model:
+        if self.index is None or self.index.ntotal == 0:
             return []
 
         query_vector = self.embed_texts([query])  # Shape: (1, dim)
