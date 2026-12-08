@@ -5,21 +5,31 @@ from app.config import settings
 from app.database.db import init_db
 from app.api.routes import router, init_services
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Initialize Database and AI Models / Retrieval Engines
-    print(f"==================================================")
-    print(f"Starting {settings.PROJECT_NAME}")
-    print(f"Subtitle: {settings.PROJECT_SUBTITLE}")
-    print(f"Version: {settings.VERSION}")
-    print(f"==================================================")
-    
-    init_db()
-    init_services()
-    
-    yield
-    # Shutdown
-    print("Shutting down Semantic Search Engine.")
+    print("========== STARTUP BEGIN ==========", flush=True)
+
+    try:
+        print("STEP 1: Initializing database...", flush=True)
+        init_db()
+        print("STEP 1 COMPLETE: Database initialized.", flush=True)
+
+        print("STEP 2: Initializing services...", flush=True)
+        init_services()
+        print("STEP 2 COMPLETE: Services initialized.", flush=True)
+
+        print("========== STARTUP COMPLETE ==========", flush=True)
+
+        yield
+
+    except Exception as e:
+        print(f"STARTUP ERROR: {type(e).__name__}: {e}", flush=True)
+        raise
+
+    finally:
+        print("Shutting down Semantic Search Engine.", flush=True)
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
