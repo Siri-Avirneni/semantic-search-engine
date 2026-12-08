@@ -13,7 +13,7 @@ class CrossEncoderReranker:
     def __init__(self, model_name: str = None):
         self.model_name = model_name or settings.RERANKER_MODEL_NAME
         self.model: Optional[CrossEncoder] = None
-        self._load_model()
+        
 
     def _load_model(self) -> None:
         """Load CrossEncoder model onto CPU."""
