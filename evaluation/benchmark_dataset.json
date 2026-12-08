@@ -1,0 +1,50 @@
+[
+  {
+    "query_id": "q1_code_exact",
+    "query": "SEC-AUTH-901 token expiration failure",
+    "type": "exact_keyword",
+    "description": "Tests retrieval of exact incident error code SEC-AUTH-901.",
+    "target_keywords": ["SEC-AUTH-901", "token", "JWT"],
+    "target_doc_keyword": "incident_response_error_codes"
+  },
+  {
+    "query_id": "q2_concept_semantic",
+    "query": "how to handle container memory spikes and prevent kubernetes eviction",
+    "type": "semantic_conceptual",
+    "description": "Tests semantic retrieval where query paraphrases OOMKilled without using exact acronyms.",
+    "target_keywords": ["memory", "eviction", "limits", "OOMKilled", "pod"],
+    "target_doc_keyword": "cloud_architecture_microservices"
+  },
+  {
+    "query_id": "q3_mixed_hybrid",
+    "query": "resolving database lock contention and DB-DEADLOCK-409 transaction timeouts",
+    "type": "hybrid_mixed",
+    "description": "Tests hybrid retrieval combining exact error code DB-DEADLOCK-409 with relational locking concepts.",
+    "target_keywords": ["DB-DEADLOCK-409", "deadlock", "PostgreSQL", "isolation"],
+    "target_doc_keyword": "distributed_database_troubleshooting"
+  },
+  {
+    "query_id": "q4_concept_vector",
+    "query": "approximate nearest neighbor search algorithms and indexing tradeoffs for high dimensional embeddings",
+    "type": "semantic_conceptual",
+    "description": "Tests conceptual matching against vector search literature (HNSW, IVFFlat, FAISS).",
+    "target_keywords": ["FAISS", "HNSW", "embeddings", "vector", "ANN"],
+    "target_doc_keyword": "vector_search_and_ir_engines"
+  },
+  {
+    "query_id": "q5_code_exact",
+    "query": "KUBE-POD-OOM container memory limit exceeded",
+    "type": "exact_keyword",
+    "description": "Tests exact diagnostic code retrieval for Kubernetes pod out-of-memory.",
+    "target_keywords": ["KUBE-POD-OOM", "cgroups", "heap"],
+    "target_doc_keyword": "incident_response_error_codes"
+  },
+  {
+    "query_id": "q6_concept_security",
+    "query": "cryptographic key derivation and zero trust architecture guidelines",
+    "type": "semantic_conceptual",
+    "description": "Tests semantic search for zero-trust security and PBKDF2/Argon2 key derivation.",
+    "target_keywords": ["Zero Trust", "Argon2", "cryptographic", "mTLS"],
+    "target_doc_keyword": "cybersecurity_protocols_and_auth"
+  }
+]

@@ -1,0 +1,22 @@
+# Cloud Architecture, Kubernetes Orchestration, and Microservices Engineering
+
+## 1. Kubernetes Pod Lifecycle and Memory Eviction Protocols
+In enterprise Kubernetes clusters, pods are scheduled on worker nodes based on requested CPU and memory quotas. When a microservice consumes more memory than its configured limits in `resources.limits.memory`, the Linux kernel cgroups subsystem triggers an Out-Of-Memory (OOM) killer process.
+
+Diagnostic Symptom:
+When a container experiences memory exhaustion, the pod status transitions to `OOMKilled` (Exit Code 137). The Kubernetes kubelet initiates a container restart policy unless configured as `Never`.
+
+Mitigation Strategies:
+- Setting realistic memory requests and limits based on Prometheus 99th percentile historical metrics.
+- Configuring JVM heap size using `-XX:MaxRAMPercentage=75.0` to avoid JVM memory escaping container bounds.
+- Enabling Horizontal Pod Autoscaler (HPA) using custom metrics such as memory utilization and request concurrency.
+- Implementing graceful shutdown handling using `SIGTERM` handlers to flush buffer pools and close active database connections before pod termination.
+
+## 2. Microservice Resilience: Circuit Breakers and Retry Budgets
+Distributed microservices communicate over asynchronous message brokers (Apache Kafka, RabbitMQ) and synchronous REST/gRPC endpoints. Network partitions and cascading failures can overwhelm downstream services.
+
+Resilience Patterns:
+- Circuit Breaker Pattern (Netflix Hystrix / Resilience4j): Automatically trips to open state when failure rate exceeds 50% over a 10-second rolling window.
+- Exponential Backoff with Jitter: Prevents thundering herd problems during service recovery.
+- Token Bucket Rate Limiter: Enforces per-client request throttles (e.g. 100 requests/second with burst capacity of 20).
+- Envoy Service Mesh: Handles mutual TLS (mTLS) traffic encryption and distributed tracing via OpenTelemetry spans.

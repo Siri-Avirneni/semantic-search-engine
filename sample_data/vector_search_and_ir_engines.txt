@@ -1,0 +1,24 @@
+# Modern Vector Search, Dense Retrieval, and Information Retrieval Engines
+
+## 1. Information Retrieval Paradigms: Sparse vs Dense
+Information Retrieval systems organize and retrieve unstructured textual knowledge based on relevance queries.
+
+- Sparse Lexical Retrieval (BM25Okapi):
+  BM25 evaluates term frequency (TF) and inverse document frequency (IDF) with document length normalization parameters (k1=1.5, b=0.75). It excels at finding exact technical terms, alphanumeric identifiers, and rare vocabulary. However, it suffers from the vocabulary mismatch problem when queries use synonyms or paraphrases.
+
+- Dense Semantic Retrieval (Bi-Encoder Embeddings):
+  Dense retrievers use transformer models (e.g. Sentence-BERT, all-MiniLM-L6-v2) to map queries and passages into a shared continuous vector space (e.g. 384 dimensions). Cosine similarity or inner products measure semantic proximity. Dense search captures deep conceptual intent and cross-lingual meaning, but can fail on rare exact codes.
+
+- Hybrid Score Fusion:
+  Weighted linear combination balances lexical precision and semantic recall:
+  Score = alpha * Normalized_BM25 + (1 - alpha) * Semantic_Cosine
+  Configuring alpha=0.5 yields optimal balanced mean reciprocal rank across varied corpora.
+
+## 2. Approximate Nearest Neighbor (ANN) Index Structures in FAISS
+When searching through millions of high-dimensional vector embeddings, exhaustive flat search has O(N) computational complexity. ANN algorithms trade a tiny fraction of recall for orders-of-magnitude speedups:
+- HNSW (Hierarchical Navigable Small World): Graph-based multi-layer indexing providing sub-millisecond query latency and logarithmic search complexity.
+- IVFFlat (Inverted File Flat Index): Partitions vector space into Voronoi cells using k-means clustering; queries only probe the nearest nprobe centroids.
+- Product Quantization (PQ): Compresses high-dimensional vectors into compact byte codes, slashing RAM consumption by up to 90%.
+
+## 3. Two-Stage Retrieval with Cross-Encoder Neural Re-ranking
+While bi-encoders encode query and document independently for fast indexing, Cross-Encoders process the concatenated (Query, Document) pair through full self-attention transformer layers. This enables deep word-to-word cross-attention interactions, producing highly accurate relevance logits. Applying Cross-Encoders on top 20 candidate pools from hybrid search achieves state-of-the-art NDCG@5 performance.
