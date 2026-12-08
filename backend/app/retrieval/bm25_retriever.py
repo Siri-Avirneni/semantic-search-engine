@@ -100,6 +100,19 @@ class BM25Retriever:
             return []
 
         raw_scores = np.array(self.bm25.get_scores(query_tokens))
+        print("[BM25 DEBUG] Query tokens:", query_tokens)
+
+        print("[BM25 DEBUG] Document frequency:", {
+            token: sum(token in doc for doc in self.tokenized_corpus)
+            for token in query_tokens
+        })
+        
+        print("[BM25 DEBUG] IDF values:", {
+            token: self.bm25.idf.get(token)
+            for token in query_tokens
+        })
+        
+        print("[BM25 DEBUG] Raw scores:", raw_scores.tolist())
         
         # Only consider positive matches if available
         matched_indices = np.where(raw_scores > 0)[0]
