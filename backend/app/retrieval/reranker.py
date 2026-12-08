@@ -43,8 +43,7 @@ class CrossEncoderReranker:
         if not candidates:
             return []
 
-        if self.model is None:
-            self._load_model()
+       
         
         if self.model is None:
             # Fallback if model loading fails
