@@ -51,24 +51,37 @@ class DenseRetriever:
         )
         return embeddings.astype(np.float32)
 
+    
     def build_index(self, chunks: List[Dict[str, Any]]) -> None:
         """
-        Compute embeddings for all chunks and populate the FAISS IndexFlatIP.
+        Compute embeddings in batches and populate the FAISS IndexFlatIP.
         """
         if not chunks:
             self.index = None
             self.chunks = []
             return
-
-        texts = [f"{c.get('title', '')}: {c['content']}" for c in chunks]
-        embeddings = self.embed_texts(texts)
-
-        # Create FAISS IndexFlatIP (Inner Product on normalized vectors = Cosine Sim)
+    
         self.index = faiss.IndexFlatIP(self.dimension)
-        self.index.add(embeddings)
         self.chunks = chunks
-
+    
+        batch_size = 16
+    
+        for start in range(0, len(chunks), batch_size):
+            batch = chunks[start:start + batch_size]
+    
+            texts = [
+                f"{c.get('title', '')}: {c['content']}"
+                for c in batch
+            ]
+    
+            embeddings = self.embed_texts(texts)
+            self.index.add(embeddings)
+    
+            del embeddings
+            del texts
+    
         self.save_index()
+
 
     def save_index(self) -> None:
         """Persist FAISS index and chunk metadata."""
