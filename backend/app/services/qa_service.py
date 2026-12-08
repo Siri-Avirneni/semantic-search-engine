@@ -41,7 +41,7 @@ class QAService:
 
         self.tokenizer = None
         self.model = None
-        self._load_model()
+        
 
     def _load_model(self):
         try:
