@@ -87,62 +87,75 @@ class BM25Retriever:
             return np.ones_like(raw_scores) if max_score > 0 else np.zeros_like(raw_scores)
         return (raw_scores - min_score) / (max_score - min_score + 1e-9)
 
-    def search(self, query: str, top_k: int = 10, doc_id: str = None) -> List[Dict[str, Any]]:
-        """
-        Execute BM25 keyword search.
-        Returns candidate chunks with raw and normalized BM25 scores.
-        """
-        if not self.bm25 or not self.corpus_chunks:
-            return []
+    
+def search(self, query: str, top_k: int = 10, doc_id: str = None) -> List[Dict[str, Any]]:
+    """
+    Execute BM25 keyword search.
+    Supports matching documents even when BM25 scores are zero or negative.
+    """
+    if self.bm25 is None or not self.corpus_chunks:
+        return []
 
-        query_tokens = self.tokenize(query)
-        if not query_tokens:
-            return []
+    query_tokens = self.tokenize(query)
+    if not query_tokens:
+        return []
 
-        raw_scores = np.array(self.bm25.get_scores(query_tokens))
-        print("[BM25 DEBUG] Query tokens:", query_tokens)
+    raw_scores = np.array(self.bm25.get_scores(query_tokens))
 
-        print("[BM25 DEBUG] Document frequency:", {
-            token: sum(token in doc for doc in self.tokenized_corpus)
-            for token in query_tokens
+    # Identify chunks containing at least one query keyword.
+    query_token_set = set(query_tokens)
+
+    matched_indices = [
+        idx for idx, tokens in enumerate(self.tokenized_corpus)
+        if query_token_set.intersection(tokens)
+        and (
+            not doc_id
+            or self.corpus_chunks[idx]["doc_id"] == doc_id
+        )
+    ]
+
+    if not matched_indices:
+        return []
+
+    # Sort matching chunks by their BM25 scores.
+    matched_indices.sort(
+        key=lambda idx: raw_scores[idx],
+        reverse=True
+    )
+
+    selected_indices = matched_indices[:top_k]
+    selected_scores = raw_scores[selected_indices]
+
+    # Normalize scores among matching chunks.
+    min_score = np.min(selected_scores)
+    max_score = np.max(selected_scores)
+
+    if max_score == min_score:
+        normalized_scores = np.ones(len(selected_scores))
+    else:
+        normalized_scores = (
+            (selected_scores - min_score) /
+            (max_score - min_score + 1e-9)
+        )
+
+    results = []
+
+    for idx, normalized_score in zip(
+        selected_indices, normalized_scores
+    ):
+        chunk = self.corpus_chunks[idx]
+
+        results.append({
+            "chunk_id": chunk["chunk_id"],
+            "doc_id": chunk["doc_id"],
+            "title": chunk["title"],
+            "content": chunk["content"],
+            "char_start": chunk.get("char_start", 0),
+            "char_end": chunk.get("char_end", 0),
+            "bm25_raw_score": float(raw_scores[idx]),
+            "bm25_score": float(normalized_score),
+            "retrieval_source": "bm25",
         })
-        
-        print("[BM25 DEBUG] IDF values:", {
-            token: self.bm25.idf.get(token)
-            for token in query_tokens
-        })
-        
-        print("[BM25 DEBUG] Raw scores:", raw_scores.tolist())
-        
-        # Only consider positive matches if available
-        matched_indices = np.where(raw_scores > 0)[0]
-        if len(matched_indices) == 0:
-            # Fallback: top k anyway (or empty)
-            return []
 
-        norm_scores = self.normalize_scores(raw_scores)
+    return results
 
-        # Get indices sorted descending
-        top_indices = raw_scores.argsort()[::-1]
-
-        results = []
-        for idx in top_indices:
-            if raw_scores[idx] <= 0:
-                continue
-            chunk = self.corpus_chunks[idx]
-            if doc_id and chunk["doc_id"] != doc_id:
-                continue
-            results.append({
-                "chunk_id": chunk["chunk_id"],
-                "doc_id": chunk["doc_id"],
-                "title": chunk["title"],
-                "content": chunk["content"],
-                "char_start": chunk.get("char_start", 0),
-                "char_end": chunk.get("char_end", 0),
-                "bm25_raw_score": float(raw_scores[idx]),
-                "bm25_score": float(norm_scores[idx]),
-                "retrieval_source": "bm25",
-            })
-            if len(results) >= top_k:
-                break
-        return results
